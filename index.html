@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ADHD 与神经多样性自测矩阵</title>
+<!-- 百度统计：把下面 hm.js 地址里的 YOUR_TONGJI_ID 换成你在 tongji.baidu.com 创建的站点 ID -->
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?YOUR_TONGJI_ID";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
 <style>
   :root {
     --p: #6E8C4D;
@@ -461,6 +471,16 @@
  * 0. 全局配置
  * ===================================================================== */
 const SHOP_URL = "https://www.xiaohongshu.com/shop/6a40c7f440caa60015aebb5c";   // 小红书店铺首页「烛火虫」固定链接（shop/seller_id 为永久店铺ID）
+
+/* ===== 百度统计埋点工具 ===== */
+function trackEvent(action, label, value) {
+  if (window._hmt) {
+    var args = ['_trackEvent', 'adhd_test', action];
+    if (label != null && label !== "") args.push(label);
+    if (value != null) args.push(value);
+    _hmt.push(args);
+  }
+}
 const STORE_KEY = "nd_matrix_v2";        // localStorage 存档键（v2：计分规范化后的新存档，避免读到旧版计分缓存）
 
 /* 就诊前商业保险提醒：当结果建议去医院诊断时显示 */
@@ -479,9 +499,11 @@ const TABS = [
 const O = {
   f5:  [["从不",0],["很少",1],["有时",2],["经常",3],["非常频繁",4]],
   s5:  [["完全没有",0],["轻微",1],["中度",2],["明显",3],["非常严重",4]],
+  s5i: [["完全没有",0],["轻微",1],["中度",2],["明显",3],["非常严重",4],["记不清",null]],
   c5:  [["从不",0],["偶尔",1],["有时",2],["经常",3],["几乎总是",4]],
   yn:  [["否",0],["是",1]],
   a4:  [["完全不符合",0],["略有不符合",1],["略有符合",2],["完全符合",3]],
+  c7:  [["强烈不同意",1],["不同意",2],["有点不同意",3],["中立",4],["有点同意",5],["同意",6],["强烈同意",7]],
   aq4: [["完全不符合",1],["略有不符合",2],["略有符合",3],["完全符合",4]],
   b3:  [["从不",0],["有时",1],["经常",2]],
   t5:  [["完全不符合",1],["比较不符合",2],["一般",3],["比较符合",4],["完全符合",5]],
@@ -510,7 +532,7 @@ const ASRS_ITEMS = [
   "我常感到内心焦躁、像有股劲儿使不出来。",
   "在需要收住的场合，我常常话特别多。",
   "别人话没说完，我常忍不住先接话。",
-  "需要排队或等待时，我常感到难以忍受。",
+  "需要排队或等待时，我常难以耐心等待。",
   "我常常在别人说话时插嘴或打断。",
   "日常生活中我常因粗心漏掉细节。",
   "我常把手机、钥匙、文件随手一放就找不到。",
@@ -519,33 +541,33 @@ const ASRS_ITEMS = [
   "需要等待结果时，我常感到坐立难安。"
 ];
 
-/* ---------- 模块 2：WURS（25 题，0-4 分，满分 100，36 分为界） ---------- */
+/* ---------- 模块 2：WURS-25 童年回溯（25 题，0-4 分，满分 100，36 分为界，Ward 1993 标准题） ---------- */
 const WURS_ITEMS = [
-  "上课或写作业时，我很难长时间集中注意力。",
-  "我常在上课时走神、做白日梦。",
-  "我写作业拖拖拉拉，常要大人催。",
-  "我在座位上坐不住，总想动来动去。",
-  "我常弄丢课本、文具或作业本。",
-  "我的书包、书桌或房间总是很乱。",
-  "我做事鲁莽，不太考虑后果。",
-  "我在课堂上很难安静听讲。",
-  "我常和同伴在游戏或活动中起冲突。",
-  "我话很多，常插嘴、打断别人。",
-  "排队或轮流时，我很难耐心等待。",
-  "我情绪变化很快，容易突然发脾气。",
-  "被批评时我反应特别强烈，很难平静。",
-  "我比同龄人更容易冲动，事后又后悔。",
-  "我阅读时容易跳行、漏字。",
-  "我写字潦草，很难写工整。",
-  "我的成绩明显配不上我的聪明程度。",
-  "我很难把需要按步骤的事做完。",
-  "我常忘记老师布置的作业或要带的东西。",
-  "一点动静就能把我从专注里拉走。",
-  "我动作笨拙，容易磕碰受伤。",
-  "我在课堂上小动作很多。",
-  "我很难按时起床、按时完成事情。",
-  "大人常说我精力太旺盛、像装了马达。",
-  "我常凭一时兴致做事，兴趣来得快去得也快。"
+  "我很难长时间集中注意力，很容易分心。",
+  "我容易焦虑、爱担心，总是为事情发愁。",
+  "我容易紧张，坐立不安。",
+  "我常走神、做白日梦。",
+  "我脾气来得很快，一点就着。",
+  "我会突然情绪爆发、大发脾气。",
+  "我做事难以坚持到底，常常有始无终。",
+  "我很固执、倔强，认定的事不肯改。",
+  "我常感到难过、低落、不开心。",
+  "我对父母不服从、叛逆、爱顶嘴。",
+  "我看不起自己，对自己的评价很低。",
+  "我很容易被惹恼、烦躁。",
+  "我的情绪起伏很大，忽上忽下。",
+  "我很容易生气、愤怒。",
+  "我常不假思索就行动，很冲动。",
+  "我比同龄人显得不成熟、孩子气。",
+  "我常有内疚感，事后懊悔。",
+  "我有时会失控，控制不住自己。",
+  "我有时会显得不讲道理、不太理性。",
+  "我在同伴中不受欢迎，很难交到长久的朋友。",
+  "我很难站在别人的角度看问题。",
+  "我常和老师或权威起冲突，被请家长或叫去办公室。",
+  "我整体成绩不好，学东西比别人慢。",
+  "我在数学或数字方面很吃力。",
+  "我的表现没有发挥出自己本来的潜力。"
 ];
 
 /* ---------- 模块 3：DSM-5 症状核对（18 题，是/否） ---------- */
@@ -568,7 +590,7 @@ const DSM_HYP_ITEMS = [
   "我常忙个不停，像身上装了马达。",
   "我说话常常特别多。",
   "别人问题没问完，我常抢着回答。",
-  "排队或等待轮到我时，我常难以忍受。",
+  "排队或等待轮到我时，我常难以耐心等待。",
   "我常打断或介入别人的对话、事情。"
 ];
 
@@ -628,18 +650,34 @@ const BRIEF_ITEMS = [
 ];
 const BRIEF_DIMS = ["任务启动", "工作记忆", "情绪控制"];
 
-/* ---------- 模块 7：CAT-Q 社交伪装（10 题，0-3 分，满分 30） ---------- */
+/* ---------- 模块 7：CAT-Q 社交伪装（25 题，1-7 分，满分 175，Hull 2019 标准题） ---------- */
+/* 三因子：补偿 Compensation(9) · 掩饰 Masking(8) · 同化 Assimilation(8)；反向题 3/12/19/22/24 */
 const CATQ_ITEMS = [
-  "我会模仿别人的表情和语气，让自己显得自然。",
-  "我会提前准备话题，避免冷场。",
-  "我会刻意控制自己的动作，让它看起来正常。",
-  "社交后我会反复回想自己说错的话。",
-  "我会隐藏自己真正感兴趣的话题。",
-  "我会强迫自己维持眼神接触。",
-  "社交时我会扮演一个更讨人喜欢的自己。",
-  "我需要花很多力气才能让对话显得自然。",
-  "我会压住自己的真实反应（不适、烦躁）。",
-  "社交结束后我感到明显疲惫。"
+  "与人交往时，我会刻意模仿对方的肢体语言或表情。",
+  "我会留意自己的肢体语言或表情，让自己显得放松。",
+  "我很少需要靠「演戏」来应付社交场合。",             // 反向
+  "我会准备好一套社交「剧本」（比如要问的问题、要聊的话题清单）。",
+  "我会原封不动地复述我听别人说过的某些话。",
+  "我会调整肢体语言或表情，让自己显得对对方感兴趣。",
+  "社交场合里，我觉得自己更像在「表演」，而不是做真实的自己。",
+  "我会把从观察别人互动中学到的行为，用在自己的社交里。",
+  "我总是在想自己给别人留下了什么印象。",
+  "我需要别人陪着、帮忙，才能进行社交。",
+  "我会练习自己的表情和肢体语言，确保它们看起来自然。",
+  "如果我不想，我不觉得有必要和别人眼神接触。",       // 反向
+  "社交场合里，我得强迫自己去和别人互动。",
+  "我会通过观察别人，来提升自己对社交技巧的理解。",
+  "我会留意自己的肢体语言或表情，让自己显得对对方感兴趣。",
+  "社交场合里，我会想办法避免和别人互动。",
+  "我会研究社交规则（比如学心理学、读人际相关的书）来提升社交技巧。",
+  "我时刻在意自己给别人留下的印象。",
+  "和别人在一起时，我能自在地做自己。",               // 反向
+  "我会从影视剧里学社交技巧，并试着用在互动中。",
+  "我会调整肢体语言或表情，让自己显得放松。",
+  "和别人交谈时，我觉得对话自然流畅。",               // 反向
+  "我会通过看影视剧或读小说，学习人们如何用肢体和表情互动。",
+  "社交时，我不太注意自己的表情和动作。",             // 反向
+  "社交场合里，我觉得自己在假装成一个「正常」的人。"
 ];
 
 /* ---------- 模块 8：TAS-20 述情障碍（20 题，1-5 分，满分 100，61 分为界） ---------- */
@@ -824,22 +862,32 @@ const MODULES = [
     name: "WURS 童年回溯",
     desc: "以成年人视角，回想 8-12 岁时的自己",
     note: "回想 8-12 岁 · 25 题 · 约 4 分钟",
-    time: "4", items: WURS_ITEMS, opts: O.s5,
-    detail(a) { return {}; },
+    time: "4", items: WURS_ITEMS, opts: O.s5i,
+    computeScore(a) {
+      const vals = a.filter(v => v != null);
+      if (vals.length === 0) return 0;
+      return Math.round(vals.reduce((s, v) => s + v, 0) / (vals.length * 4) * 100);
+    },
+    detail(a) { return { answered: a.filter(v => v != null).length }; },
     conclude(r) {
+      if (r.detail.answered < 19) return { label: "童年回忆不足", emoji: "🌫️" };
       return r.score >= 36
         ? { label: "童年特征显著", emoji: "🕰️" }
         : { label: "童年特征不明显", emoji: "🌱" };
     },
     interpret(r) {
       let h = "";
-      if (r.score >= 36) {
-        h += `<p>你的童年回溯得分 <strong>${r.score} 分</strong>（36 分为分界线），提示这些特征在 8-12 岁时就已经相当明显。</p>
+      const N = r.detail.answered;
+      if (N < 19) {
+        h += `<p>你这次只清晰回忆了 <strong>${N} / 25</strong> 题，童年状态的判断可信度有限。如果你对这份结果有所怀疑，可能是童年的线索还不够完整或清晰——不妨向家人、朋友求证，或收集老照片、成绩单再回忆一下，之后再重新测一遍。</p>
+        <p>💡 回忆不足不等于没有童年特征，很多童年细节需要借助家人、老照片、成绩单才能补全。</p>`;
+      } else if (r.score >= 36) {
+        h += `<p>你的童年回溯得分 <strong>${r.score} 分</strong>（36 分为分界线，本次清晰回忆 ${N}/25 题），提示这些特征（注意力、情绪或行为方面）在 8-12 岁时就已经相当明显。</p>
         <p>这些特征在童年时期就已经存在，你从小到大一直承担着比常人更多的负荷。这并不是你现在才出现的困扰，而是伴随你已久的特质。</p>
         <p>很多人在成长过程中学会了用意志力、清单、截止期限和自责来压住这些表现，所以外人看到的往往是挺靠谱的一个人，只有你自己知道维持这一切有多费力。</p>
         <p>💡 建议：这份回溯结果对医生判断是否 12 岁前起病很有价值，就诊时可以直接拿出来讲。</p>`;
       } else {
-        h += `<p>你的童年回溯得分 <strong>${r.score} 分</strong>，低于 36 分的分界线，说明你记忆中的童年并没有集中出现这类特征。</p>
+        h += `<p>你的童年回溯得分 <strong>${r.score} 分</strong>（低于 36 分的分界线，本次清晰回忆 ${N}/25 题），说明你记忆中的童年并没有集中出现这类特征。</p>
         <p>这提示：你现在遇到的注意力或执行困难，<strong>可能更多与近期的压力、情绪或睡眠有关</strong>，而不是从童年延续下来的特质。</p>
         <p>💡 建议：先看看后面的情绪与睡眠量表，也许答案在那里。</p>`;
       }
@@ -848,9 +896,11 @@ const MODULES = [
     guide: {
       title: "WURS 童年回溯量表",
       tag: "模块一 · 核心筛查",
-      body: `<p>本测试以<strong>成年人</strong>的身份，回看你 <strong>8-12 岁</strong>（小学阶段）的状态。它不是给儿童做的，而是成年人的回溯评估。</p>
-        <div class="guide-point warn"><span class="ic">💡</span><span>回溯童年可能勾起一些回忆，请先调整好心态。答案没有对错，按印象作答即可。</span></div>
-        <div class="guide-point"><span class="ic">💡</span><span>若记忆模糊，可请家人帮你印证，按整体印象作答即可。</span></div>`
+      body: `<p>本测试以<strong>成年人</strong>的身份，回看你 <strong>8-12 岁</strong>（小学三到六年级）的状态。开始前，先花半分钟找回童年记忆：</p>
+        <div class="guide-point"><span class="ic">📸</span><span><strong>先找点「物证」</strong>：翻一翻老照片、小学毕业照、成绩单；方便的话，给当年的家人或同学发条消息问一句「我小时候是不是……」。</span></div>
+        <div class="guide-point"><span class="ic">🪑</span><span><strong>锁定一个具体场景</strong>：回想你每天放学写作业的那个位置（书桌？茶几？），以及你小学教室里的座位。</span></div>
+        <div class="guide-point"><span class="ic">🗣️</span><span><strong>回想「别人怎么念叨你」</strong>：比回忆自己当时「什么感觉」更容易的，是爸妈、老师最常说你哪句话——比如「脾气大、一点就着」「爱顶嘴、太固执」「上课总走神」「聪明是聪明，就是不用心」。</span></div>
+        <div class="guide-point warn"><span class="ic">💡</span><span><strong>实在想不起来的题，就选「记不清」</strong>，不用硬猜——猜出来的答案只会让结果失真。回溯童年可能勾起一些回忆，请先调整好心态。</span></div>`
     }
   },
   {
@@ -916,7 +966,7 @@ const MODULES = [
       let h = "";
       if (r.score >= 65) {
         h += `<p>你的得分 <strong>${r.score} 分</strong>，达到 65 分的提示线，说明你在社交理解、感官敏感、偏好规律、兴趣深度等方面，呈现出较多<strong>孤独谱系（ASD）特质</strong>。</p>
-        <p>需要特别说明的是：<strong>ASD 特质常常被社交伪装所掩盖</strong>。很多人从小被期待懂事、体贴、会看眼色，于是主动学会微笑、接话、模仿别人的反应，看起来社交无碍，但每一次互动都在消耗大量心力。长期伪装的结果，往往是成年后持续的疲惫、社交后需要长时间独处恢复，甚至搞不清哪个才是真正的我。<span class="small">（这类伪装在女性身上尤其常见，因此女性的 ASD 往往更晚才被识别。）</span></p>
+        <p>需要特别说明的是：<strong>ASD 特质常常被社交伪装所掩盖</strong>。很多人从小被期待懂事、体贴、会看眼色，于是主动学会微笑、接话、模仿别人的反应，看起来社交无碍，但每一次互动都在消耗大量心力。长期伪装的结果，往往是成年后持续的疲惫、社交后需要长时间独处恢复，甚至搞不清哪个才是真正的我。<span class="small">（这类伪装在女性身上很常见，男性身上也会存在，因此 ASD 往往更晚才被识别。）</span></p>
         <p>这类耗竭常被误认为抑郁或内向，也常和 ADHD 同时出现。</p>
         <p>💡 建议：如果这些描述让你有共鸣，可以进一步了解孤独谱系（ASD）的表现，而不必急着给自己下结论。</p>`;
       } else {
@@ -980,36 +1030,36 @@ const MODULES = [
   {
     id: "catq", tab: "deep", icon: "🎭", color: "#f5f0ff",
     name: "CAT-Q 社交伪装代价",
-    desc: "10 题，评估你为显得正常付出多少",
-    note: "10 题 · 约 2 分钟 · 4 级",
-    time: "2", items: CATQ_ITEMS, opts: O.a4,
+    desc: "25 题，评估你为显得正常付出多少",
+    note: "25 题 · 约 3 分钟 · 7 级",
+    time: "3", items: CATQ_ITEMS, opts: O.c7, rev: [2, 11, 18, 21, 23], // 反向题：原版第 3/12/19/22/24 题
     detail(a) { return {}; },
     conclude(r) {
-      if (r.score >= 18) return { label: "伪装代价高", emoji: "🎭" };
-      if (r.score >= 10) return { label: "伪装代价中等", emoji: "🌤️" };
+      if (r.score >= 113) return { label: "伪装代价高", emoji: "🎭" };
+      if (r.score >= 76) return { label: "伪装代价中等", emoji: "🌤️" };
       return { label: "伪装负担较低", emoji: "🌱" };
     },
     interpret(r) {
       let h = "";
-      if (r.score >= 18) {
-        h += `<p>你的得分 <strong>${r.score} / 30</strong>，说明你在社交中投入了大量精力去<strong>掩饰、补偿和模仿</strong>。</p>
+      if (r.score >= 113) {
+        h += `<p>你的得分 <strong>${r.score} / 175</strong>，说明你在社交中投入了大量精力去<strong>掩饰、补偿和同化</strong>。</p>
         <p>伪装不是虚伪，而是一种保护：你学会了用合适的表情、合适的语气、合适的话题，让自己不被看穿、不被排斥。但它的代价是，<strong>每一次社交都变成一场需要全神贯注的表演</strong>，结束后只想瘫着，谁也不想见。</p>
         <p>长期如此，常见的后果是：社交后极度疲惫、越来越回避场合、以及他们喜欢的是我演出来的那个人的疏离感。</p>
         <p>💡 建议（去伪装化）：不必一次卸下所有面具。先从<strong>最安全的一两个关系</strong>开始，练习少演一点，允许自己说我没听懂，允许自己提前离场，允许沉默。同时给社交后的自己留出固定的恢复时间。</p>`;
-      } else if (r.score >= 10) {
-        h += `<p>你的得分 <strong>${r.score} / 30</strong>，存在一定的社交伪装，但还没有到高消耗的程度。你可能只在某些场合（如陌生人多的聚会、需要表现的工作场景）才会明显进入表演状态，大多数时候还算放松。</p>
-        <p>这类轻微的伪装本身不是问题，很多人都会在特定场合调整自己。只是要留意：<strong>哪些场合让你最累、结束后最想独处</strong>，这些就是你伪装成本最高的地方。</p>
+      } else if (r.score >= 76) {
+        h += `<p>你的得分 <strong>${r.score} / 175</strong>，存在一定的社交伪装，但还没有到高消耗的程度。你可能只在某些场合（如陌生人多的聚会、需要表现的工作场景）才会明显进入表演状态，大多数时候还算放松。</p>
+        <p>这类中等程度的伪装本身不是问题，很多人都会在特定场合调整自己。只是要留意：<strong>哪些场合让你最累、结束后最想独处</strong>，这些就是你伪装成本最高的地方。</p>
         <p>💡 建议：对高消耗的场合适当减少次数、提前准备、或给自己留出事后恢复的时间，能省下不少力气。</p>`;
       } else {
-        h += `<p>你的得分 <strong>${r.score} / 30</strong>，社交中的伪装负担较低，你大多时候能以接近本来的样子与人相处，不需要花太多心力去扮演别人。</p>
+        h += `<p>你的得分 <strong>${r.score} / 175</strong>，社交中的伪装负担较低，你大多时候能以接近本来的样子与人相处，不需要花太多心力去扮演别人。</p>
         <p>这意味着你在社交中保留了更多真实的能量，是很好的状态。当然，这不代表你从不调整自己——只是这种调整没有成为你的主要消耗。</p>`;
       }
       return h;
     },
     guide: {
-      title: "CAT-Q 社交伪装量表（摘录）",
+      title: "CAT-Q 社交伪装量表（25 题）",
       tag: "模块二 · 深度功能",
-      body: `<p>CAT-Q 测量的是伪装这一行为：为了融入，你有多少时候在<strong>掩饰、补偿、同化</strong>。</p>
+      body: `<p>CAT-Q 测量的是伪装这一行为：为了融入，你有多少时候在<strong>补偿、掩饰、同化</strong>。本量表为 25 题标准版（补偿 9 · 掩饰 8 · 同化 8），含反向题。</p>
         <div class="guide-point"><span class="ic">📌</span><span>请按你<strong>真实的社交习惯</strong>作答，不必评判好坏。</span></div>
         <div class="guide-point"><span class="ic">💡</span><span>掩饰、补偿、同化都不是缺点，如实作答就好。</span></div>`
     }
@@ -1433,13 +1483,14 @@ function scoreOf(mod) {
   return sum;
 }
 function resultOf(mod) {
-  const score = scoreOf(mod);
+  const a = answersOf(mod);
+  const score = mod.computeScore ? mod.computeScore(a) : scoreOf(mod);
   const max = mod.items.reduce((s, item) => {
     const opts = (item && typeof item === "object" && item.opts) ? item.opts : mod.opts;
     return s + Math.max(...opts.map(o => o[1]));
   }, 0);
   const r = { score, max, pct: Math.round(score / max * 100), done: true, time: Date.now() };
-  r.detail = mod.detail ? mod.detail(answersOf(mod)) : {};
+  r.detail = mod.detail ? mod.detail(a) : {};
   return r;
 }
 function currentResult(mod) { return state.results[mod.id] || null; }
@@ -1643,6 +1694,7 @@ function openGuide(idx) {
 
 function startQuiz(resume) {
   curQ = resume ? firstUnanswered(curMod) : 0;
+  trackEvent('scale_started', curMod.id);
   if (!resume) {
     state.answers[curMod.id] = new Array(curMod.items.length).fill(null);
     delete state.results[curMod.id];
@@ -1664,7 +1716,7 @@ function renderQuestion() {
   document.getElementById("q-text").textContent = typeof text === "string" ? text : text.q;
 
   const hint = document.getElementById("q-hint");
-  if (mod.id === "wurs" && curQ === 0) {
+  if (mod.id === "wurs") {
     hint.style.display = "block";
     hint.textContent = "💡 请回想你 8-12 岁时的状态，而不是现在。";
   } else if (typeof text === "object" && text.hint) {
@@ -1713,6 +1765,8 @@ function finishQuiz() {
   const r = resultOf(mod);
   state.results[mod.id] = r;
   saveState();
+  trackEvent('scale_completed', mod.id, r.score);
+  trackEvent('scale_level', mod.id + '|' + mod.conclude(r).label);
   renderResult(mod, r);
   switchScreen("s-result");
 }
@@ -1800,7 +1854,7 @@ function shortSummary(m, r) {
   const l = m.conclude(r).label;
   switch (m.id) {
     case "asrs":   return `${l} · ${r.score}/${r.max} 分 · 核心 ${r.detail.core}/6`;
-    case "wurs":   return `${l} · ${r.score} 分（36 分线）`;
+    case "wurs":   return r.detail.answered < 19 ? `${l} · 回忆 ${r.detail.answered}/25 题` : `${l} · ${r.score} 分（36 分线）`;
     case "dsm":    return `${l} · 注意 ${r.detail.att}/9 · 多动 ${r.detail.hyp}/9`;
     case "phq9":   return `${l} · ${r.score}/27 分`;
     case "gad7":   return `${l} · ${r.score}/21 分`;
@@ -1809,7 +1863,7 @@ function shortSummary(m, r) {
     case "msi":    return `${l} · ${r.score}/10 分`;
     case "psqi":   return `${l} · ${r.score}/27 分`;
     case "tas":    return `${l} · ${r.score}/100 分`;
-    case "catq":   return `${l} · ${r.score}/30 分`;
+    case "catq":   return `${l} · ${r.score}/175 分`;
     case "brief":  return `${l} · 总负荷 ${r.detail.total}/30`;
     case "aq":     return `${l} · ${r.score}/112 分`;
     default:       return `${l} · ${r.score}${r.max ? "/" + r.max : ""} 分`;
@@ -1831,7 +1885,7 @@ function buildCoreReport() {
   const hiPct = Math.round(A.detail.hi / A.detail.hiMax * 100);
   const core = A.detail.core;
   const asrsHigh = core >= 4;
-  const wursSig = W.score >= 36;
+  const wursSig = W.detail.answered >= 19 && W.score >= 36;
   const dsmType = byId("dsm").conclusionByDetail(D.detail);
   const dsmSig = dsmType !== "症状不明显";
   const aqHigh = Q.score >= 65;
@@ -1841,12 +1895,15 @@ function buildCoreReport() {
   if (asrsHigh && wursSig) {
     label = "核心线索高度一致";
     nature = `你近半年的症状频率达到了 ASRS 的提示线（核心题 ${core}/6），童年回溯也在 36 分以上（${W.score} 分）。<strong>现在明显、小时候也明显，是临床判断里最关键的一组信号</strong>，它正好对应 ADHD 作为神经发育障碍的核心要求：症状必须从童年延续而来，而不是成年后突然出现。`;
-  } else if (asrsHigh && !wursSig) {
+  } else if (W.detail.answered < 19) {
+    label = "童年回忆不足，暂无法判断";
+    nature = `你这次只清晰回忆了 ${W.detail.answered}/25 题，童年状态暂时无法可靠判断。回忆不足不等于童年没有特征——很多 ADHD 的童年痕迹需要向家人、老照片、成绩单求证。建议补全线索后再看这一项。`;
+  } else if (asrsHigh) {
     label = "当前症状明显，童年线索不足";
-    nature = `近半年的频率达到了提示线（核心题 ${core}/6），但童年回溯只有 ${W.score} 分。这通常有两种解释：一是童年确实没有明显症状，那当前的注意力问题更可能与压力、情绪或睡眠有关；二是童年症状其实存在，只是以走神、拖延、丢三落四这类安静的形式呈现，被懂事和过得去的成绩掩盖了，这种情况在女性身上更常见。无论哪种情况，ADHD 的诊断都要求症状在 12 岁前就已存在，只是当时可能没有被识别出来。`;
+    nature = `近半年的频率达到了提示线（核心题 ${core}/6），但童年回溯只有 ${W.score} 分。这通常有两种解释：一是童年确实没有明显症状，那当前的注意力问题更可能与压力、情绪或睡眠有关；二是童年症状其实存在，只是以走神、拖延、成绩配不上潜力这类安静的形式呈现，被懂事和过得去的成绩掩盖了，这种情况在女性身上很常见，男性身上也会存在。无论哪种情况，ADHD 的诊断都要求症状在 12 岁前就已存在，只是当时可能没有被识别出来。`;
   } else if (!asrsHigh && wursSig) {
     label = "童年特征明显，当前相对平稳";
-    nature = `童年回溯 ${W.score} 分（≥36），说明这些特征在 8-12 岁就已经清晰存在；但近半年的频率没有达到 ASRS 提示线（核心题 ${core}/6）。这种情况常见于已经用清单、提醒、截止期限把生活撑住的人，并非症状消失，而是被外部结构接住了。`;
+    nature = `童年回溯 ${W.score} 分（≥36），说明这些特征在 8-12 岁就已经清晰存在；但近半年的频率没有达到 ASRS 提示线（核心题 ${core}/6）。这种情况常见于已经用清单、提醒、截止期限把生活撑住，或童年那阵情绪与行为的动荡在成长中自然缓和下来的人，并非症状消失，而是被外部结构或成长接住了。`;
   } else if (dsmSig) {
     label = "条目部分符合，强度未达阈值";
     nature = `DSM-5 条目核对达到了 <strong>${dsmType}</strong> 的标准，但 ASRS 的频率（核心题 ${core}/6）与童年回溯（${W.score} 分）都不算高。这类相似但不够典型的情况，恰恰是最需要医生结合功能损害来判断的灰色地带。`;
@@ -1859,6 +1916,8 @@ function buildCoreReport() {
   let timeline;
   if (asrsHigh && wursSig) {
     timeline = `两个时间点上都出现了信号，说明这不是最近才有的状态波动，而是<strong>伴随你很久的模式</strong>。这也是为什么 ADHD 的判断不能只看最近累不累；起病时间往往比当下强度更有说服力。`;
+  } else if (W.detail.answered < 19) {
+    timeline = `童年这一段暂时看不清。要判断是不是 ADHD，关键之一正是 12 岁前是否也有类似表现——如果这段记忆很模糊，可以找家人、老照片、成绩单补一补，再回来重新测一遍。`;
   } else if (asrsHigh) {
     timeline = `只有当下亮起了灯。要判断是不是 ADHD，还需要回答一个问题：<strong>12 岁前是否也有类似表现？</strong>如果童年完全没有，医生更可能先考虑情绪、睡眠或压力因素。`;
   } else if (wursSig) {
@@ -1883,7 +1942,7 @@ function buildCoreReport() {
   /* ④ ASD 叠加 */
   const asd = aqHigh
     ? `<p>AQ-Short <strong>${Q.score} 分</strong>（≥65），提示同时存在较多 ASD 特质。当 ADHD 与 ASD 并存（AuDHD）时，两者常常<strong>互相掩盖</strong>：ADHD 带来混乱与冲动，ASD 对秩序的需求又把它压回去，外人看到的是还行，你自己感受到的是持续内耗。</p>
-       <p class="small">这类组合在女性中尤其容易被漏诊，社交伪装会把两边的痕迹一起磨平。</p>`
+       <p class="small">这类组合在女性中尤其容易被漏诊，男性身上同样可能存在；社交伪装会把两边的痕迹一起磨平。</p>`
     : `<p>AQ-Short <strong>${Q.score} 分</strong>，未达到 65 分的提示线，ASD 特质整体不突出，用单一的 ADHD 框架来解释会更简洁。</p>
        <p class="small">不过量表覆盖有限：如果你在社交中长期像在演，或对声音、光线格外敏感，仍值得单独关注。</p>`;
 
@@ -1911,22 +1970,22 @@ function buildDeepReport() {
   const B = R.brief, C = R.catq, T = R.tas;
   const total = B.detail.total;
   const execHigh = total / 15 >= 1.2;
-  const maskHigh = C.score >= 18;
+  const maskHigh = C.score >= 113;
   const alexi = T.score >= 61;
 
   let label, nature;
   if (execHigh && maskHigh) {
     label = "高负荷伪装型";
-    nature = `你的执行功能三个维度加起来 <strong>${total}/30</strong>，同时社交伪装（CAT-Q ${C.score}/30）的信号也偏高。这是最容易被低估的一种组合：<strong>外面看起来一切正常，维持正常本身耗掉了大部分力气</strong>。别人以为你只是有点累，其实你是在用双倍的成本完成单倍的事。`;
+    nature = `你的执行功能三个维度加起来 <strong>${total}/30</strong>，同时社交伪装（CAT-Q ${C.score}/175）的信号也偏高。这是最容易被低估的一种组合：<strong>外面看起来一切正常，维持正常本身耗掉了大部分力气</strong>。别人以为你只是有点累，其实你是在用双倍的成本完成单倍的事。`;
   } else if (execHigh) {
     label = "执行功能负荷偏高";
-    nature = `三个维度合计 <strong>${total}/30</strong>，执行功能的负荷明显偏高；但社交伪装的信号不算强（CAT-Q ${C.score}/30）。也就是说，你的困难比较外显，这未必是坏事，别人更容易看到、也更容易理解你的处境。`;
+    nature = `三个维度合计 <strong>${total}/30</strong>，执行功能的负荷明显偏高；但社交伪装的信号不算强（CAT-Q ${C.score}/175）。也就是说，你的困难比较外显，这未必是坏事，别人更容易看到、也更容易理解你的处境。`;
   } else if (maskHigh) {
     label = "外显正常，内耗偏高";
-    nature = `执行功能整体负荷不高（<strong>${total}/30</strong>），但社交伪装（CAT-Q ${C.score}/30）的信号明显。你常年在用额外心力维持看起来没问题，<strong>疲惫感往往比症状本身更折磨人</strong>，也很容易被误判为单纯的抑郁或内向。`;
+    nature = `执行功能整体负荷不高（<strong>${total}/30</strong>），但社交伪装（CAT-Q ${C.score}/175）的信号明显。你常年在用额外心力维持看起来没问题，<strong>疲惫感往往比症状本身更折磨人</strong>，也很容易被误判为单纯的抑郁或内向。`;
   } else {
     label = "深度功能负荷较低";
-    nature = `三项指标都落在较低区间（执行负荷 ${total}/30、伪装 ${C.score}/30、述情 ${T.score}/100）。本模块没有发现明显的执行功能或伪装负担，你的日常运转大概是比较省力的。`;
+    nature = `三项指标都落在较低区间（执行负荷 ${total}/30、伪装 ${C.score}/175、述情 ${T.score}/100）。本模块没有发现明显的执行功能或伪装负担，你的日常运转大概是比较省力的。`;
   }
 
   /* ② BRIEF 三维度 */
@@ -1944,10 +2003,12 @@ function buildDeepReport() {
   /* ③ 社交伪装的代价 */
   let cost;
   if (maskHigh) {
-    cost = `<p>CAT-Q <strong>${C.score}/30</strong>，提示你在社交中投入了明显的伪装成本：你学会了用合适的表情、语气、话题让自己不被看穿，代价是每一次社交都变成一场需要全神贯注的表演，结束后只想瘫着。</p>
+    cost = `<p>CAT-Q <strong>${C.score}/175</strong>，提示你在社交中投入了明显的伪装成本：你学会了用合适的表情、语气、话题让自己不被看穿，代价是每一次社交都变成一场需要全神贯注的表演，结束后只想瘫着。</p>
       <p>这不是意志力的问题。伪装本质是一种保护。长期如此，常见的后果是社交后极度疲惫、越来越回避场合，以及他们喜欢的是我演出来的那个人的疏离感。</p>`;
+  } else if (C.score >= 76) {
+    cost = `<p>社交伪装（CAT-Q ${C.score}/175）处在中等区间。你在某些场合（陌生人多的聚会、需要表现的工作场景）会明显进入表演状态，结束后也需要一点时间恢复。这不算高消耗，但值得留意<strong>哪些场合最耗你的心力</strong>，那些就是你伪装成本最高的地方。</p>`;
   } else {
-    cost = `<p>社交伪装（CAT-Q ${C.score}/30）处在较低区间。你大概不需要每天花大量心力去维持正常，这在应对其他压力时是很大的优势。</p>`;
+    cost = `<p>社交伪装（CAT-Q ${C.score}/175）处在较低区间。你大概不需要每天花大量心力去维持正常，这在应对其他压力时是很大的优势。</p>`;
   }
 
   /* ④ 述情障碍 */
@@ -2188,6 +2249,7 @@ function compLocked() {
 function showComprehensive() {
   const R = state.results;
   if (!MODULES.every(m => R[m.id])) { compLocked(); return; }
+  trackEvent('all_completed');
 
   const asrs = R.asrs, wurs = R.wurs, dsm = R.dsm, aq = R.aq;
   const phq = R.phq9, gad = R.gad7, cpt = R.cptsd;
@@ -2203,7 +2265,7 @@ function showComprehensive() {
 
   /* ---- 2. ADHD 倾向 ---- */
   const asrsHigh = asrs.detail.core >= 4;
-  const wursSig = wurs.score >= 36;
+  const wursSig = wurs.detail.answered >= 19 && wurs.score >= 36;
   const dsmLabel = byId("dsm").conclude(dsm).label;
   let adhdTendency;
   if (asrsHigh && wursSig) adhdTendency = { level: 3, text: "高度符合成人 ADHD 特征" };
@@ -2217,7 +2279,7 @@ function showComprehensive() {
   const briefWeak = brief.detail.weakest;
 
   /* ---- 5. 伪装耗竭 ---- */
-  const maskHigh = catq.score >= 18;
+  const maskHigh = catq.score >= 113;
 
   /* ---- 6. 生理 ---- */
   const sleepBad = psqi.score >= 8;
@@ -2258,7 +2320,7 @@ function showComprehensive() {
 
   h += sec("② 你的核心卡点",
     `<p><span class="mini-tag">执行功能</span>最薄弱的环节是<strong>${briefWeak}</strong>。这通常是你日常最容易卡住的地方，也最值得优先设计外部支架。</p>
-     ${maskHigh ? `<p><span class="mini-tag">伪装耗竭</span>你在社交伪装（CAT-Q ${catq.score}/30）上的信号明显：这些年你一直在用额外的力气维持看起来正常，疲惫不是矫情，是真实的消耗。</p>` : ""}
+     ${maskHigh ? `<p><span class="mini-tag">伪装耗竭</span>你在社交伪装（CAT-Q ${catq.score}/175）上的信号明显：这些年你一直在用额外的力气维持看起来正常，疲惫不是矫情，是真实的消耗。</p>` : ""}
      ${tas.score >= 61 ? `<p><span class="mini-tag">情绪识别</span>TAS-20 ${tas.score} 分，提示明显的述情障碍：情绪常在说不清的状态里堆积，直到突然爆发。</p>` : ""}
      ${sleepBad ? `<p><span class="mini-tag">睡眠</span>PSQI ${psqi.score}/27，睡眠已经在拖累白天的注意力与情绪控制，这是性价比最高的改善入口。</p>` : ""}
      ${(mdq.detail.yes >= 7 && mdq.detail.combined) ? `<p><span class="mini-tag">情绪波动</span>MDQ 提示存在双相谱系风险。若有周期性高涨期，就诊时请主动告知医生。</p>` : ""}
@@ -2300,8 +2362,9 @@ function pdfSummary(results) {
   // ADHD 核心线索
   if (results.asrs && results.wurs) {
     const asrsHigh = results.asrs.detail.core >= 4;
-    const wursSig = results.wurs.score >= 36;
+    const wursSig = results.wurs.detail.answered >= 19 && results.wurs.score >= 36;
     if (asrsHigh && wursSig) notes.push("ASRS 与 WURS 均提示 ADHD 相关特征，且童年即有迹可循，符合 ADHD 需童年起病的典型模式，可结合功能损害考虑正式评估。");
+    else if (results.wurs.detail.answered < 19) notes.push("童年回忆不足（清晰回忆不足 19 题），童年状态暂无法可靠判断，建议向家人求证或收集老照片、成绩单后再测。");
     else if (asrsHigh) notes.push("当前注意力困扰明显，但童年线索不足，更可能与近期压力、情绪或睡眠有关。");
     else if (wursSig) notes.push("童年特征明显但当前相对平稳，可能已被外部结构或代偿支撑。");
     else notes.push("核心筛查暂未提示明显 ADHD 特征。");
@@ -2322,7 +2385,7 @@ function pdfSummary(results) {
 
   // 执行功能与社交
   if (results.brief && results.brief.detail) notes.push(`执行功能最薄弱环节是 ${results.brief.detail.weakest}，可优先为它设计外部支架。`);
-  if (results.catq && results.catq.score >= 18) notes.push("社交伪装负担较高，长期维持表面正常带来的耗竭值得被正视。");
+  if (results.catq && results.catq.score >= 113) notes.push("社交伪装负担较高，长期维持表面正常带来的耗竭值得被正视。");
   if (results.tas && results.tas.score >= 61) notes.push("述情障碍较明显，情绪常常说不清，可尝试从身体感受入手练习命名。");
 
   // 生理与神经多样性
@@ -2454,6 +2517,7 @@ function gateCheck() {
   const err = document.getElementById("gate-error");
   if (input.value.trim() === GATE_PASSWORD) {
     document.getElementById("gate").style.display = "none";
+    trackEvent('gate_passed');
   } else {
     err.textContent = "密码错误，请重试";
     input.value = "";
@@ -2461,6 +2525,10 @@ function gateCheck() {
   }
 }
 document.getElementById("gate-btn").addEventListener("click", gateCheck);
+['tr-shop', 'c-shop'].forEach(function(id) {
+  var el = document.getElementById(id);
+  if (el) el.addEventListener('click', function() { trackEvent('shop_click'); });
+});
 document.getElementById("gate-input").addEventListener("keydown", (e) => {
   if (e.key === "Enter") gateCheck();
 });
